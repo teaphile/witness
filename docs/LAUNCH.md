@@ -30,7 +30,7 @@ Repo is live; the launch is a separate artifact. This is the ready-to-execute pl
    - 38–50s: `witness prove latest` + `witness verify proof.witness` → 8 ✓ checks; one line: "Anyone can check it offline. No account. No cloud."
    - 50–60s: `npx --yes github:teaphile/witness demo` + end card: **WITNESS — Show your work.**
    - Vertical 9:16 cut (30s) for Reels/Shorts/TikTok: hook (0–3s) → STALE reveal (3–15s) → "Verify in browser" (15–24s) → install line (24–30s).
-2. **Three screenshots:** `docs/assets/replay.png` (overview), `claims.png`, `changes.png`.
+2. **Assets already in the repo:** `docs/assets/demo.gif` (900×576, 330 KB replay walkthrough), `docs/assets/social.png` (1280×640, also set as GitHub social preview), `docs/assets/replay.png`, `claims.png`, `changes.png`.
 3. **A one-page `docs/LAUNCH-POST.md`** or gist with the long-form story (problem → numbers with sources → what I built → demo → limits → what's next).
 4. **Terminal GIF / asciinema** of `witness demo` for README/X.
 5. **Reply kit:** pre-written answers to predictable comments (below).
