@@ -40,7 +40,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Run the composite action (uses: ./)
+      - name: Run the composite action from this repo
         id: prove
         uses: ./
         with:
