@@ -9,7 +9,7 @@
 [![Node](https://img.shields.io/badge/node-%3E%3D20-34d399.svg)](package.json)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-a78bfa.svg)](package.json)
 
-[English](README.md) · [Why this exists](docs/WHY.md) · [Bundle spec](docs/SPEC.md) · [Threat model](docs/THREAT-MODEL.md)
+[**Website**](https://teaphile.github.io/witness/) · [English](README.md) · [Why this exists](docs/WHY.md) · [Bundle spec](docs/SPEC.md) · [Threat model](docs/THREAT-MODEL.md)
 
 ![Witness replay page](docs/assets/replay.png)
 
@@ -44,6 +44,8 @@ npm install -g github:teaphile/witness
 witness run -- claude
 # ya: witness run -- codex | openclaw | dsh | koi bhi command
 ```
+
+![Witness replay demo: overview → replay → claims → changes → journal → browser verify](docs/assets/demo.gif)
 
 Demo output:
 
@@ -147,10 +149,10 @@ Poora practical assessment (kaun paisa dega, kya isse maar sakta hai, 12-month p
 
 | Check | Result |
 |---|---|
-| Unit + integration tests (`npm test`) | **43 / 43 passing** |
+| Unit + integration tests (`npm test`) | **44 / 44 passing** |
 | Lie-corpus benchmark (`npm run bench`) | **10 / 10** expected ([results](benchmarks/RESULTS.md)) |
 | Bundle tamper tests | modified journal / object / removed object → detected |
-| Dogfooding | Witness ne apna `npm test` record kiya → `BACKED` (43/43, 0 failed) |
+| Dogfooding | Witness ne apna `npm test` record kiya → `BACKED` (44/44, 0 failed) |
 | Browser verifier | Chromium me offline chain verified |
 
 Ye real-world precision prove **nahi** karta — corpus synthetic hai, claims heuristic hain. Field-trial protocol aur kill criteria [docs/VALIDATION.md](docs/VALIDATION.md) me hain.

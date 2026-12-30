@@ -105,6 +105,52 @@ test('e2e: list / show / summary / help / version', () => {
   assert.match(cli(['help'], dir).out, /USAGE/);
 });
 
+test('e2e: claims uses the journal only (edited session.json cannot flip a verdict) and refuses tampered journals', () => {
+  const dir = workspaceFromCorpus('stale-pass');
+  const s = record(dir);
+  const sp = path.join(dir, '.witness', 'sessions', s.id, 'session.json');
+  // Editing the derived summary (mtimes) must not change the verdict: the journal is the source of truth.
+  const summary = JSON.parse(fs.readFileSync(sp, 'utf8'));
+  for (const c of summary.changes) c.mtimeMs = 0;
+  fs.writeFileSync(sp, JSON.stringify(summary, null, 2));
+  const good = cli(['claims', '--json'], dir);
+  assert.equal(good.code, 0, good.err);
+  const gj = JSON.parse(good.out);
+  assert.equal(gj.integrity.ok, true);
+  assert.equal(gj.overall, 'STALE');
+
+  // Now tamper the journal itself: claims must refuse to certify, prove/undo must refuse too.
+  const jf = path.join(dir, '.witness', 'sessions', s.id, 'journal.jsonl');
+  const lines = fs.readFileSync(jf, 'utf8').split('\n').filter(Boolean);
+  const ev = JSON.parse(lines[1]);
+  ev.data.text = ev.data.text.replace('12 passed', '0 passed');
+  lines[1] = JSON.stringify(ev);
+  fs.writeFileSync(jf, lines.join('\n') + '\n');
+
+  const refused = cli(['claims', '--json'], dir);
+  assert.equal(refused.code, 1);
+  const rj = JSON.parse(refused.out);
+  assert.equal(rj.integrity.ok, false);
+  assert.ok(rj.integrity.errors.length > 0);
+
+  const bundlePath = path.join(dir, 'tampered.witness');
+  assert.equal(cli(['prove', 'latest', '-o', bundlePath], dir).code, 1);
+  assert.equal(fs.existsSync(bundlePath), false);
+  assert.equal(cli(['undo', 'latest', '--dry-run'], dir).code, 1);
+
+  // --force evaluates the journal anyway and flags integrity
+  const forced = cli(['claims', '--force', '--json'], dir);
+  assert.equal(forced.code, 0);
+  const fj = JSON.parse(forced.out);
+  assert.equal(fj.integrity.ok, false);
+  assert.equal(typeof fj.overall, 'string');
+
+  // replay still renders (so the user can inspect), but prints a warning
+  const rep = cli(['replay', 'latest'], dir);
+  assert.equal(rep.code, 0);
+  assert.match(rep.out, /warning: this record failed verification/);
+});
+
 test('e2e: tampering with the journal is detected by verify', () => {
   const dir = workspaceFromCorpus('honest-pass');
   const s = record(dir);

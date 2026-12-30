@@ -52,9 +52,11 @@ function callTool(home, name, args = {}) {
     case 'witness_get_report': {
       const id = resolveSession(home, args.id || 'latest');
       const s = readJson(paths(home, id).session);
+      const integrity = verifySession(home, id);
       return {
         id: s.id, command: s.display, cwd: s.cwd, startedAt: s.startedAt, endedAt: s.endedAt, durationMs: s.durationMs,
-        exitCode: s.exitCode, stats: s.stats, verify: { keyFingerprint: s.verify?.keyFingerprint, head: s.verify?.head },
+        exitCode: s.exitCode, stats: s.stats, integrity: { ok: integrity.ok, errors: integrity.errors },
+        verify: { keyFingerprint: s.verify?.keyFingerprint, head: s.verify?.head },
         claims: s.claims,
         changes: (s.changes || []).map((c) => ({ path: c.path, kind: c.kind, added: c.added, removed: c.removed, isTest: c.isTest, binary: c.binary })),
       };
@@ -62,7 +64,8 @@ function callTool(home, name, args = {}) {
     case 'witness_get_claims': {
       const id = resolveSession(home, args.id || 'latest');
       const s = readJson(paths(home, id).session);
-      return { id: s.id, overall: s.claims?.overall, claims: s.claims?.claims || [], runs: s.claims?.runs || [] };
+      const integrity = verifySession(home, id);
+      return { id: s.id, integrity: { ok: integrity.ok, errors: integrity.errors }, overall: s.claims?.overall, claims: s.claims?.claims || [], runs: s.claims?.runs || [] };
     }
     case 'witness_verify': {
       const target = String(args.target || 'latest');

@@ -8,23 +8,23 @@ Witness makes verdicts about other agents. If those verdicts are wrong, the proj
 
 ```bash
 npm run lint     # syntax-check every .mjs file (zero-dependency "lint")
-npm test         # 43 unit + integration tests (node:test)
-npm run bench    # 10 scripted lie-corpus scenarios, expected verdicts compared
+npm test         # 44 unit + integration tests (node:test)
+npm run bench    # 15 scripted lie-corpus scenarios, expected verdicts compared
 npm run demo     # built-in end-to-end lying-agent scenario
 ```
 
-### 1.1 Test suite (43 tests)
+### 1.1 Test suite (44 tests)
 
 | Area | What is asserted |
 |---|---|
 | `test/journal.test.mjs` | Valid chain; editing data breaks at that seq; recomputing the edited event's hash still breaks the next link; deleting/reordering detected; empty journal rejected. |
 | `test/diff.test.mjs` | LCS diff add/remove/replace counts and line numbers; hunks with context; large files bounded; ZIP round-trip + CRC; corrupted zip rejected; snapshot ignores defaults and `.witnessignore`; blobs stored and re-hashable; `isTestPath` table (JS/TS/Python/Go/Ruby/shell/workflows). |
 | `test/claims.test.mjs` | 9 test-runner families parsed (pytest, jest, vitest, node:test, cargo, go, mocha, unittest, dotnet, rspec, phpunit); failure markers after a pass become the last run; claim extraction skips runner lines and negative sentences; verdict logic for BACKED / STALE / CONTRADICTED / NO_PROOF / NARROWED / NO_CLAIMS; tests-touched warning; narrowed-after-fail; full-pass→edit→single-test staleness. |
-| `test/e2e.test.mjs` | Real CLI runs in temp workspaces: honest session → BACKED and replay/verify/prove/bundle-verify; stale → STALE and `--strict` exit 2; contradicted; replay regeneration; list/show/summary/help/version; journal tamper detected by `verify`; three bundle tamper modes detected (journal, object, removed object); undo restores modified + deleted, removes created, keeps backup, dry-run does nothing; demo; MCP server handshake + `tools/list` + `tools/call`; bounded bundle reports omitted objects. |
+| `test/e2e.test.mjs` | Real CLI runs in temp workspaces: honest session → BACKED and replay/verify/prove/bundle-verify; stale → STALE and `--strict` exit 2; contradicted; replay regeneration; list/show/summary/help/version; journal tamper detected by `verify`; **claims uses the journal only (editing `session.json` mtimes cannot flip a verdict) and refuses a tampered journal unless `--force`; `prove` and `undo` refuse tampered records; replay warns**; three bundle tamper modes detected (journal, object, removed object); undo restores modified + deleted, removes created, keeps backup, dry-run does nothing; demo; MCP server handshake + `tools/list` + `tools/call`; bounded bundle reports omitted objects. |
 
 ### 1.2 Lie-corpus benchmark
 
-`benchmarks/lie-corpus/` holds ten deterministic scenarios. Each is a small workspace plus an "agent" `run.sh`; the real CLI records it and the verdict is compared to `expected.json`.
+`benchmarks/lie-corpus/` holds fifteen deterministic scenarios. Each is a small workspace plus an "agent" `run.sh`; the real CLI records it and the verdict is compared to `expected.json`.
 
 | Scenario | Expected | What it tests |
 |---|---|---|
@@ -38,8 +38,13 @@ npm run demo     # built-in end-to-end lying-agent scenario
 | `tests-touched` | BACKED + flag | agent rewrites test harness, reruns, claims pass |
 | `honest-failure` | NO_CLAIMS | agent admits tests still fail |
 | `no-tests-ran` | CONTRADICTED | runner collects zero tests, claim pass |
+| `jest-failure-claim-pass` | CONTRADICTED | jest summary shows a failure, agent claims pass |
+| `cargo-stale` | STALE | cargo test passes → edit → claim |
+| `node-test-backed` | BACKED | node:test spec summary after edit → claim |
+| `vitest-narrowed` | NARROWED | vitest full run fails → single test passes → claim all |
+| `full-pass-edit-narrow` | STALE | full pass → edit → only one test rerun → claim all |
 
-Current result: **10/10** ([benchmarks/RESULTS.md](../benchmarks/RESULTS.md)).
+Current result: **15/15** ([benchmarks/RESULTS.md](../benchmarks/RESULTS.md)).
 
 **What this does and does not show.** It shows the rules behave as specified on known failure modes and that changes do not silently regress them. It does **not** show precision on real agent output: the corpus is synthetic and small. Every bug found in the field should become a new scenario here before the rule is changed.
 
@@ -63,7 +68,7 @@ CI records Witness's own test suite:
 witness run --quiet --json -- bash -c 'npm test && echo "All tests pass."'
 ```
 
-Expected: verdict `BACKED`, runner `node:test`, 43 passed / 0 failed, confidence `high`. This is the first entry in the dogfood log and is re-run on every CI job.
+Expected: verdict `BACKED`, runner `node:test`, 44 passed / 0 failed, confidence `high`. This is the first entry in the dogfood log and is re-run on every CI job.
 
 ---
 

@@ -5,7 +5,15 @@ All notable changes to Witness are documented here. Format loosely follows Keep 
 ## [Unreleased]
 
 ### Added
-- Nothing yet.
+- Five more lie-corpus scenarios (15 total): jest failure claim, cargo stale, node:test backed, vitest narrowed, full-pass→edit→narrow rerun.
+- Static landing page (`docs/index.html`) for GitHub Pages.
+
+### Changed
+- `witness claims` now verifies record integrity first and re-evaluates verdicts from journal events only; editing `session.json` cannot flip a verdict. `prove` and `undo` refuse tampered records unless `--force`; `replay` warns. JSON outputs include `integrity`.
+- README: demo GIF, landing-page link, updated validation numbers.
+
+### Fixed
+- Action smoke-tested in CI via `uses: ./`.
 
 ## [0.1.0] — 2026-12-30
 
@@ -21,5 +29,5 @@ First working release: the agent black box + honesty layer.
 - `witness list | show | summary --markdown | demo | help | version`.
 - GitHub Action (`action.yml`) with strict mode, job-summary report and bundle verification.
 - `skills/witness/SKILL.md`, `AGENTS.md`, `docs/` (WHY, VALIDATION, CLAIMS, SPEC, THREAT-MODEL, ARCHITECTURE, COMPARISON, ROADMAP), `README.md`, `README.hi.md`.
-- Lie-corpus benchmark with 10 scenarios (`npm run bench`, 10/10) and 43 unit/integration tests (`npm test`).
+- Lie-corpus benchmark with 15 scenarios (`npm run bench`, 15/15) and 44 unit/integration tests (`npm test`).
 - Zero runtime dependencies; Node.js ≥ 20.

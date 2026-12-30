@@ -1,5 +1,7 @@
 # Launch playbook
 
+**Landing page:** https://teaphile.github.io/witness/ · **Repo:** https://github.com/teaphile/witness · **Demo GIF:** `docs/assets/demo.gif`
+
 Repo is live; the launch is a separate artifact. This is the ready-to-execute plan: positioning, assets, copy, channels, timing, and the follow-up engine. Adjust numbers/claims only to match what the repo actually proves.
 
 ---
@@ -68,7 +70,7 @@ Avoid: posting the same link to 5 subreddits in 10 minutes; asking for upvotes; 
 >
 > Witness wraps any agent command (`witness run -- claude`), records output + file changes + test summaries in a hash-chained journal, and compares the agent's final claim with the record: BACKED / STALE / NARROWED / CONTRADICTED / NO PROOF. It also generates a single-file offline replay page with an in-browser chain verifier, exports a portable signed proof ZIP, and can undo the file changes.
 >
-> Zero dependencies, Node 20+, local-only, no telemetry. 43 tests, 10/10 synthetic lie-corpus scenarios, CI green.
+> Zero dependencies, Node 20+, local-only, no telemetry. 44 tests, 15/15 synthetic lie-corpus scenarios, CI green.
 >
 > Honest limits: claim verdicts are heuristic (they print confidence + evidence); it only sees the wrapped process and workspace; local mode doesn't stop a same-user root agent; replay is forensic, not re-execution. Docs: docs/CLAIMS.md, docs/THREAT-MODEL.md, docs/WHY.md.
 >

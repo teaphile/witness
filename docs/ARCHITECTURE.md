@@ -75,7 +75,7 @@ Zero runtime dependencies. Node.js ≥ 20. ESM. Everything is a command; every c
 
 See [SPEC.md](SPEC.md). Every event is appended synchronously and hashed with the previous hash. Event types: `session.start`, `output`, `output.truncated`, `command.end`, `fs.change`, `check.summary`, `session.end`.
 
-The journal is the source of truth. `session.json` is derived (except the `verify` signature block). `witness claims` re-evaluates the rules from the journal + `session.changes` instead of trusting the stored verdict.
+The journal is the source of truth. `session.json` is derived (except the `verify` signature block). `witness claims` verifies the record and then re-evaluates the rules from **journal events only** (output, `fs.change`, `session.end`) — editing `session.json` changes (mtimes, flags, claims) cannot flip a verdict. If verification fails, `claims`, `prove` and `undo` refuse unless `--force` is given; `replay` still renders but warns.
 
 ## 5. Snapshots and diff
 

@@ -23,11 +23,11 @@ That wedge is real because the failure mode is measured repeatedly, it happens i
 What is **not** proven yet:
 
 - That developers will change how they launch agents (`witness run -- claude` instead of `claude`). The wrapper must be near-zero friction, and existing session logs should be ingestable too (roadmap v0.2).
-- That heuristic claim extraction is precise enough on real sessions. The synthetic lie corpus is 10/10, but that only proves the rules behave as designed. The field trial in [VALIDATION.md](VALIDATION.md) exists to measure this, with pre-committed kill criteria.
+- That heuristic claim extraction is precise enough on real sessions. The synthetic lie corpus is 15/15, but that only proves the rules behave as designed. The field trial in [VALIDATION.md](VALIDATION.md) exists to measure this, with pre-committed kill criteria.
 - That teams will pay. The buyers exist (engineering managers, security, compliance, insurers), but the OSS must be genuinely complete and local-first before a paid tier is credible.
 - That a big vendor will not ship a "session replay" button. They will. The counter-position is neutrality: cross-vendor, user-owned, offline-verifiable proof that travels outside the vendor's dashboard. Vendors log for themselves; Witness produces evidence for the *other side* of the table — clients, auditors, reviewers, insurers.
 
-**Current status:** the MVP in this repo does the wedge end to end on Linux/macOS (Node 20+), with zero dependencies, 43 passing tests, a 10-scenario lie corpus, tamper tests, and a browser verifier. It has not yet been tested on real Claude Code / Codex sessions in the field (no harness adapters yet). Treat it as a solid v0.1 foundation and a credible launch, not a finished standard.
+**Current status:** the MVP in this repo does the wedge end to end on Linux/macOS (Node 20+), with zero dependencies, 44 passing tests, a 15-scenario lie corpus, tamper tests, and a browser verifier. It has not yet been tested on real Claude Code / Codex sessions in the field (no harness adapters yet). Treat it as a solid v0.1 foundation and a credible launch, not a finished standard.
 
 ---
 

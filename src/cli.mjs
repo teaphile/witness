@@ -143,37 +143,85 @@ function cmdShow(argv) {
   return 0;
 }
 
+// The journal is the source of truth: verdicts are recomputed from journal events only
+// (fs.change + output + session.end), never from the editable session.json summary.
+function journalChanges(events) {
+  return events.filter((e) => e.type === 'fs.change').map((e) => ({
+    path: e.data.path, kind: e.data.kind, mtimeMs: e.data.mtimeMs ?? null, isTest: !!e.data.isTest,
+    added: e.data.added || 0, removed: e.data.removed || 0, beforeHash: e.data.beforeHash ?? null,
+    afterHash: e.data.afterHash ?? null, binary: !!e.data.binary,
+  }));
+}
+
+function journalEndedAt(events, fallback) {
+  for (let i = events.length - 1; i >= 0; i--) if (events[i].type === 'session.end') return events[i].ts;
+  return fallback;
+}
+
 function cmdReplay(argv) {
   const { values, positionals } = parseArgs({ args: argv, options: { open: { type: 'boolean', default: false }, json: { type: 'boolean', default: false }, home: { type: 'string' } }, allowPositionals: true });
   const home = findHome(values.home);
   const { id, sp, session } = loadSession(home, positionals[0]);
   const jr = readJournal(sp.journal);
+  const integrity = verifySession(home, id);
   fs.writeFileSync(sp.replay, renderReplayHtml(session, jr.events));
-  if (values.json) { out(JSON.stringify({ id, replay: sp.replay })); return 0; }
+  if (values.json) { out(JSON.stringify({ id, replay: sp.replay, verified: integrity.ok })); return 0; }
   out(`${paint.green('✓')} replay for ${paint.bold(id)} → ${sp.replay}`);
   out(paint.gray(`  open it in any browser (single file, offline). verdict: ${session.claims?.overall}`));
+  if (!integrity.ok) out(paint.yellow(`  warning: this record failed verification (${integrity.errors[0] || 'see witness verify'}). The replay page's chain check will fail too.`));
   if (values.open) openInBrowser(sp.replay);
   return 0;
 }
 
 function cmdClaims(argv) {
-  const { values, positionals } = parseArgs({ args: argv, options: { json: { type: 'boolean', default: false }, strict: { type: 'boolean', default: false }, home: { type: 'string' } }, allowPositionals: true });
+  const { values, positionals } = parseArgs({ args: argv, options: { json: { type: 'boolean', default: false }, strict: { type: 'boolean', default: false }, force: { type: 'boolean', default: false }, home: { type: 'string' } }, allowPositionals: true });
   const home = findHome(values.home);
   const { id, sp, session } = loadSession(home, positionals[0]);
-  // Re-evaluate from the journal + saved session changes so the verdict is not blindly trusted from session.json.
+  const integrity = verifySession(home, id);
   const jr = readJournal(sp.journal);
   const transcript = buildTranscript(jr.events);
-  const report = evaluateClaims({ transcript, changes: session.changes || [], exitCode: session.exitCode, endedAt: session.endedAt });
-  if (values.json) out(JSON.stringify({ id, ...report }, null, 2));
-  else { out(formatClaims(report)); out(paint.gray(`  session ${id}`)); }
+  // Re-evaluate from the journal alone: an edited session.json (changes, claims, mtimes) cannot change the verdict.
+  const report = evaluateClaims({
+    transcript,
+    changes: journalChanges(jr.events),
+    exitCode: session.exitCode,
+    endedAt: journalEndedAt(jr.events, session.endedAt),
+  });
+  const integrityInfo = { ok: integrity.ok, errors: integrity.errors };
+  if (!integrity.ok && !values.force) {
+    if (values.json) out(JSON.stringify({ id, integrity: integrityInfo, ...report }, null, 2));
+    else {
+      out(`${verdictChip('UNVERIFIED')} ${paint.red('record failed verification — refusing to certify claims')}`);
+      for (const e of integrity.errors) out(`  ${paint.red('✗')} ${e}`);
+      out(paint.gray(`  Run "witness verify ${id}" for details, or pass --force to evaluate the (possibly tampered) journal anyway.`));
+    }
+    return 1;
+  }
+  if (values.json) out(JSON.stringify({ id, integrity: integrityInfo, ...report }, null, 2));
+  else {
+    if (!integrity.ok) out(paint.yellow('Warning: record failed verification (--force). This verdict is based on a journal that does not verify.'));
+    out(formatClaims(report));
+    out(paint.gray(`  session ${id} · integrity: ${integrity.ok ? 'verified' : 'FAILED'}`));
+  }
   if (values.strict) return (report.overall === 'BACKED' || report.overall === 'NO_CLAIMS') ? 0 : 2;
   return 0;
 }
 
 function cmdProve(argv) {
-  const { values, positionals } = parseArgs({ args: argv, options: { out: { type: 'string', short: 'o' }, json: { type: 'boolean', default: false }, home: { type: 'string' } }, allowPositionals: true });
+  const { values, positionals } = parseArgs({ args: argv, options: { out: { type: 'string', short: 'o' }, json: { type: 'boolean', default: false }, force: { type: 'boolean', default: false }, home: { type: 'string' } }, allowPositionals: true });
   const home = findHome(values.home);
   const id = resolveSession(home, positionals[0] || 'latest');
+  const integrity = verifySession(home, id);
+  if (!integrity.ok && !values.force) {
+    if (values.json) out(JSON.stringify({ ok: false, id, errors: integrity.errors }, null, 2));
+    else {
+      err(paint.red(`witness: session ${id} failed verification; refusing to create a proof bundle.`));
+      for (const e of integrity.errors) err('  - ' + e);
+      err(paint.gray('  Run "witness verify" for details, or pass --force to bundle the tampered record anyway (it will not verify).'));
+    }
+    return 1;
+  }
+  if (!integrity.ok && !values.json) err(paint.yellow('warning: bundling a record that failed verification (--force); the bundle will not verify.'));
   const res = createBundle(home, id, values.out);
   if (values.json) { out(JSON.stringify(res, null, 2)); return 0; }
   out(`${paint.green('✓')} proof bundle → ${paint.bold(res.path)} ${paint.gray(`(${formatBytes(res.bytes)} · ${res.objects} object(s)${res.omitted ? ` · ${res.omitted} omitted (size cap)` : ''})`)}`);
@@ -198,9 +246,18 @@ function cmdVerify(argv) {
 }
 
 function cmdUndo(argv) {
-  const { values, positionals } = parseArgs({ args: argv, options: { yes: { type: 'boolean', default: false }, 'dry-run': { type: 'boolean', default: false }, 'no-backup': { type: 'boolean', default: false }, json: { type: 'boolean', default: false }, home: { type: 'string' } }, allowPositionals: true });
+  const { values, positionals } = parseArgs({ args: argv, options: { yes: { type: 'boolean', default: false }, 'dry-run': { type: 'boolean', default: false }, 'no-backup': { type: 'boolean', default: false }, json: { type: 'boolean', default: false }, force: { type: 'boolean', default: false }, home: { type: 'string' } }, allowPositionals: true });
   const home = findHome(values.home);
-  const res = undoSession(home, positionals[0] || 'latest', { dryRun: values['dry-run'], yes: values.yes, backup: !values['no-backup'] });
+  const id = resolveSession(home, positionals[0] || 'latest');
+  const integrity = verifySession(home, id);
+  if (!integrity.ok && !values.force) {
+    if (values.json) { out(JSON.stringify({ ok: false, id, applied: false, errors: integrity.errors }, null, 2)); return 1; }
+    err(paint.red(`witness: session ${id} failed verification; refusing to undo from a tampered record.`));
+    for (const e of integrity.errors) err('  - ' + e);
+    err(paint.gray('  Run "witness verify" for details, or pass --force to restore from the unverified journal anyway.'));
+    return 1;
+  }
+  const res = undoSession(home, id, { dryRun: values['dry-run'], yes: values.yes, backup: !values['no-backup'] });
   if (values.json) { out(JSON.stringify(res, null, 2)); return 0; }
   out(`${paint.bold('Undo plan')} ${paint.gray('· session ' + res.id)}`);
   for (const it of res.items) {

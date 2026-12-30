@@ -169,6 +169,8 @@ A valid bundle proves: the journal is internally consistent and intact since sig
 
 Pretty-printed JSON, derived from the journal + snapshots; safe to delete and rebuild except for the `verify` block (which is the signature record). Fields: `schema` (`witness.session/0.1`), `id`, `label`, `command`, `display`, `cwd`, `startedAt`, `endedAt`, `durationMs`, `exitCode`, `signal`, `witness`, `platform`, `arch`, `node`, `pty`, `truncated`, `stats`, `changes` (with hunks), `claims` (method `heuristic-v1`), `verify`.
 
+**Conformance note:** `claims`, `changes` (mtimes/flags), `stats` and `claims` inside `session.json` are convenience summaries, not signed inputs. Verdicts MUST be recomputed from journal events (`output`, `fs.change`, `session.end`); the reference CLI does this and refuses records that fail verification unless `--force` is given.
+
 Session ids are `YYYYMMDD-HHMMSS-<4 hex>` in local time.
 
 ---

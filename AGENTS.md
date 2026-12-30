@@ -12,7 +12,7 @@ session as a single offline HTML file, and exports a signed proof bundle.
 ```
 bin/witness.mjs       CLI entrypoint
 src/*.mjs             implementation (no dependencies, only node: builtins)
-test/*.test.mjs       43 node:test tests
+test/*.test.mjs       44 node:test tests
 benchmarks/           lie-corpus scenarios + runner + RESULTS.md
 docs/                 WHY, VALIDATION, CLAIMS, SPEC, THREAT-MODEL, ARCHITECTURE, COMPARISON,
                       ROADMAP, HONESTY-INDEX, LAUNCH
@@ -24,7 +24,7 @@ examples/lying-agent/ a scripted lying agent to try by hand
 
 ```bash
 npm test          # node --test (auto-discovers test/*.test.mjs) ; must stay green
-npm run bench     # 10 lie-corpus scenarios ; must stay 10/10 (writes RESULTS.md with --write)
+npm run bench     # 15 lie-corpus scenarios ; must stay 15/15 (writes RESULTS.md with --write)
 npm run lint      # syntax check every .mjs
 npm run demo      # built-in lying-agent scenario, exits 0, prints a STALE verdict
 node bin/witness.mjs --help

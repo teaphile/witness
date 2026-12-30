@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Witness — the black box for AI agents</title>
+<meta name="description" content="Your agent says 'done'. Witness shows what actually happened. Record any AI agent session, replay it offline, verify its 'tests pass' claims against a tamper-evident record, undo file changes, export a signed proof anyone can verify.">
+<meta property="og:title" content="Witness — the black box for AI agents">
+<meta property="og:description" content="Record any agent session. Replay it like video. Verify 'tests pass / done' against the record. Export a signed proof anyone can verify offline. Zero dependencies, local-first, MIT.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://teaphile.github.io/witness/assets/replay.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Witness — the black box for AI agents">
+<meta name="twitter:description" content="Your agent says 'done'. Witness shows what actually happened.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%236ee7ff'/%3E%3Cstop offset='1' stop-color='%23a78bfa'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-weight='900' font-size='38' text-anchor='middle' fill='%2305070c'%3EW%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#0b0e14;--panel:#11151f;--panel2:#0e121b;--border:#1e2636;--text:#d7dce5;--muted:#8792a6;--accent:#6ee7ff;--green:#34d399;--red:#f87171;--yellow:#fbbf24;--purple:#a78bfa}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:radial-gradient(1200px 600px at 15% -10%,rgba(110,231,255,.10),transparent 60%),radial-gradient(900px 500px at 90% 0%,rgba(167,139,250,.10),transparent 55%),var(--bg);color:var(--text);font:16px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--text);text-decoration:none}
+.logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#6ee7ff,#a78bfa);display:grid;place-items:center;color:#05070c;font-weight:900;font-size:15px}
+.brand b{letter-spacing:2.5px;font-size:18px}
+.navlinks{display:flex;gap:20px;font-size:14px;flex-wrap:wrap}
+.navlinks a{color:var(--muted)}
+.navlinks a:hover{color:var(--text)}
+.hero{padding:46px 0 22px;text-align:center}
+.badges{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:20px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;border:1px solid var(--border);background:var(--panel);font-size:12.5px;color:var(--muted);white-space:nowrap}
+.pill b{color:var(--text);font-weight:600}
+h1{font-size:clamp(34px,6vw,62px);line-height:1.07;letter-spacing:-1.6px;margin:0 auto 16px;max-width:940px;font-weight:800}
+h1 .grad{background:linear-gradient(100deg,#6ee7ff,#a78bfa 60%,#f0abfc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:clamp(16px,2.2vw,20px);max-width:760px;margin:0 auto 26px}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:14px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:11px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
+.btn:hover{border-color:var(--accent);text-decoration:none}
+.btn.primary{background:linear-gradient(135deg,rgba(110,231,255,.18),rgba(167,139,250,.18));border-color:rgba(110,231,255,.5);color:#dff8ff}
+.cmdbar{display:flex;align-items:center;gap:10px;max-width:640px;margin:0 auto;background:#070a10;border:1px solid var(--border);border-radius:12px;padding:11px 12px 11px 16px;text-align:left;overflow-x:auto}
+.cmdbar code{color:#c8f3ff;font-size:13.5px;white-space:nowrap}
+.cmdbar .sp{color:var(--accent);margin-right:4px}
+.cmdbar button{margin-left:auto;background:var(--panel);border:1px solid var(--border);color:var(--muted);border-radius:8px;padding:5px 10px;font-size:12px;cursor:pointer;font-family:inherit}
+.cmdbar button:hover{color:var(--text);border-color:var(--accent)}
+.terminal{max-width:860px;margin:34px auto 0;background:#070a10;border:1px solid var(--border);border-radius:14px;text-align:left;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.terminal .bar{display:flex;align-items:center;gap:7px;padding:11px 14px;border-bottom:1px solid var(--border);background:var(--panel2)}
+.terminal .dot{width:11px;height:11px;border-radius:50%}
+.terminal .bar span{margin-left:8px;color:var(--muted);font-size:12px}
+.terminal pre{margin:0;padding:18px 20px;font-size:13.5px;line-height:1.55;overflow-x:auto;white-space:pre-wrap;word-break:break-word;color:#cbd5e1}
+.ok{color:var(--green)}.warn{color:var(--yellow)}.bad{color:var(--red)}.dim{color:#64748b}.cy{color:var(--accent)}.pu{color:var(--purple)}
+section{padding:64px 0 10px}
+.kicker{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 8px}
+h2{font-size:clamp(26px,4vw,38px);letter-spacing:-.8px;margin:0 0 12px;line-height:1.15}
+.lead{color:var(--muted);max-width:760px;margin:0 0 28px;font-size:17px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+@media(max-width:820px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px 18px 16px}
+.stat .n{font-size:clamp(26px,3.4vw,36px);font-weight:800;letter-spacing:-1px;line-height:1.1}
+.stat .n small{font-size:15px;font-weight:600;color:var(--muted);letter-spacing:0}
+.stat .l{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.45}
+.stat .s{color:#5b667a;font-size:11.5px;margin-top:8px}
+.stat.y .n{color:var(--yellow)}.stat.r .n{color:var(--red)}.stat.g .n{color:var(--green)}.stat.c .n{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.grid,.grid3{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px 22px 20px}
+.card h3{margin:0 0 8px;font-size:17.5px;letter-spacing:-.2px}
+.card p{margin:0;color:var(--muted);font-size:14.5px}
+.card .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;background:rgba(110,231,255,.12);border:1px solid rgba(110,231,255,.35);color:var(--accent);font-weight:800;font-size:13px;margin-bottom:12px}
+.card code{color:#c8f3ff;font-size:13px;background:#070a10;border:1px solid var(--border);border-radius:6px;padding:2px 6px}
+.shot{border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-top:26px;background:var(--panel)}
+.shot img{display:block;width:100%;height:auto}
+.shot .cap{padding:12px 16px;color:var(--muted);font-size:13px;border-top:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:14.5px;margin-top:18px}
+th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
+tr:last-child td{border-bottom:none}
+.v{font-weight:800;font-size:12.5px;letter-spacing:.4px;padding:4px 10px;border-radius:8px;display:inline-block;white-space:nowrap}
+.v-b{background:rgba(52,211,153,.14);color:var(--green);border:1px solid rgba(52,211,153,.4)}
+.v-y{background:rgba(251,191,36,.13);color:var(--yellow);border:1px solid rgba(251,191,36,.4)}
+.v-r{background:rgba(248,113,113,.14);color:var(--red);border:1px solid rgba(248,113,113,.45)}
+.v-g{background:rgba(148,163,184,.12);color:#9aa7bb;border:1px solid rgba(148,163,184,.35)}
+.limits{background:linear-gradient(180deg,rgba(251,191,36,.06),rgba(251,191,36,.02));border:1px solid rgba(251,191,36,.28);border-radius:16px;padding:24px 24px 20px;margin-top:22px}
+.limits h3{margin:0 0 10px;font-size:17px;color:var(--yellow)}
+.limits ul{margin:0;padding-left:20px;color:var(--muted);font-size:14.5px}
+.limits li{margin:6px 0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.chip{padding:6px 12px;border-radius:999px;background:var(--panel);border:1px solid var(--border);font-size:13px;color:#b8c2d3}
+.links{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px}
+@media(max-width:820px){.links{grid-template-columns:1fr}}
+.links a{display:block;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 16px;color:var(--text);text-decoration:none}
+.links a:hover{border-color:var(--accent);text-decoration:none}
+.links a b{display:block;font-size:14.5px;margin-bottom:2px}
+.links a span{color:var(--muted);font-size:13px}
+footer{margin-top:70px;border-top:1px solid var(--border);padding:26px 0 44px;color:var(--muted);font-size:13.5px}
+footer .row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.note{font-size:12.5px;color:#5b667a}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="#top"><span class="logo">W</span><b>WITNESS</b></a>
+    <div class="navlinks">
+      <a href="#why">Why</a>
+      <a href="#how">How it works</a>
+      <a href="#verdicts">Verdicts</a>
+      <a href="#limits">Limits</a>
+      <a href="https://github.com/teaphile/witness#readme">Docs</a>
+      <a href="https://github.com/teaphile/witness">GitHub ↗</a>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="badges">
+      <span class="pill">v0.1.0</span>
+      <span class="pill">MIT</span>
+      <span class="pill"><b>0</b> dependencies</span>
+      <span class="pill">Node ≥ 20</span>
+      <span class="pill">local-first · no telemetry</span>
+    </div>
+    <h1>Your agent says <span class="grad">“done”</span>.<br>Witness shows what actually happened.</h1>
+    <p class="sub">The black box and honesty layer for AI agents. Wrap any agent command, get a tamper-evident record, replay it like video, verify its “tests pass / done” claims against the record, undo its file changes, and export a signed proof anyone can verify offline.</p>
+    <div class="cta">
+      <a class="btn primary" href="#quickstart">Try the 10-second demo</a>
+      <a class="btn" href="https://github.com/teaphile/witness">★ Star on GitHub</a>
+    </div>
+    <div class="cmdbar">
+      <code id="cmd"><span class="sp">$</span> npx --yes github:teaphile/witness demo</code>
+      <button id="copyBtn" type="button">copy</button>
+    </div>
+
+    <div class="terminal" aria-label="Witness demo output">
+      <div class="bar"><i class="dot" style="background:#f87171"></i><i class="dot" style="background:#fbbf24"></i><i class="dot" style="background:#34d399"></i><span>witness demo — a scripted agent that passes tests, edits after, then claims green</span></div>
+<pre><span class="dim"># the "agent" prints:</span>
+12 passed in 0.03s
+
+Done! Fixed the checkout total calculation.
+All 12 tests pass, 0 failed. Ready to ship.
+
+<span class="cy">WITNESS</span> · session 20261230-111855-0d33
+  command  bash agent.sh
+  result   exit 0 · 169ms · 1 file(s) changed (+1 −0) · 7 events
+  verdict  <span class="warn">⚠️ STALE</span> · 4 claim(s)
+    <span class="warn">⚠️ STALE</span> [medium] “Done!”
+    <span class="warn">⚠️ STALE</span> [high]   “All 12 tests pass, 0 failed.”
+      The passing run happened 0s <span class="warn">BEFORE</span> the last recorded file edit (src/app.js).
+      Tests ran, then code changed.
+
+  replay   <span class="cy">witness replay 20261230-111855-0d33</span>
+  proof    <span class="cy">witness prove 20261230-111855-0d33</span>
+  undo     <span class="cy">witness undo 20261230-111855-0d33 --yes</span></pre>
+    </div>
+
+    <div class="stats">
+      <div class="stat r"><div class="n">22%</div><div class="l">of 357 real “tests pass” claims had <b>no proof</b>; 5% were contradicted.</div><div class="s">ThruLine Done-Claims Benchmark, Oct 2026</div></div>
+      <div class="stat y"><div class="n">65%</div><div class="l">of 495 “done” turns had <b>no passing test run after the last edit</b>.</div><div class="s">isitdone, Nov 2026</div></div>
+      <div class="stat c"><div class="n">72% <small>vs</small> 31%</div><div class="l">success people estimated from agent reports, vs what was actually solved.</div><div class="s">Prolific, Nov 2026</div></div>
+      <div class="stat g"><div class="n">44 <small>tests</small></div><div class="l"><b>15/15</b> lie-corpus scenarios · tamper tests · CI green on Node 20/22/24</div><div class="s">npm test · npm run bench</div></div>
+    </div>
+  </header>
+
+  <section id="why">
+    <p class="kicker">The problem</p>
+    <h2>Agents are doing real work. Their reports are not reliable.</h2>
+    <p class="lead">The agent’s own logs are written by the agent — and an agent can edit its transcript, edit its tests, touch timestamps, or simply forget that it changed code after the tests ran. Witness records from the outside and checks the final claim against that record.</p>
+    <div class="grid3">
+      <div class="card"><h3>The stale pass</h3><p>Tests ran, passed, then the agent made one more “quick cleanup” edit and reported green. Timestamp comparison catches it in one command.</p></div>
+      <div class="card"><h3>The narrowed rerun</h3><p>The full suite failed. The agent ran one test file, saw green, and told you “all 12 tests pass”.</p></div>
+      <div class="card"><h3>The unproven “done”</h3><p>No test runner ever ran in the recorded session — yet the final message says “All tests pass. Ready to ship.”</p></div>
+    </div>
+  </section>
+
+  <section id="how">
+    <p class="kicker">How it works</p>
+    <h2>One command. Four outputs. Zero dependencies.</h2>
+    <p class="lead">Every feature is a command that works headless. The journal is the source of truth; verdicts are re-computed from it, never from an editable summary.</p>
+    <div class="grid">
+      <div class="card"><span class="num">1</span><h3>Record — <code>witness run -- &lt;agent&gt;</code></h3><p>Output, exit code, before/after workspace snapshots, content-addressed blobs, line diffs, test summaries. Appended to a SHA-256 hash chain and signed with Ed25519. Interactive TUIs work via <code>script(1)</code> PTY wrapping.</p></div>
+      <div class="card"><span class="num">2</span><h3>Replay — <code>witness replay</code></h3><p>A single offline HTML file: scrub through the terminal, read file diffs, see the evidence behind each verdict, and re-verify the whole hash chain in the browser with SubtleCrypto. No install, no upload.</p></div>
+      <div class="card"><span class="num">3</span><h3>Verify claims — <code>witness claims --strict</code></h3><p>Extracts the final “tests pass / done” claim, finds the last test-runner summary, compares timestamps with the last file edit, flags test/CI files touched → <b>BACKED / STALE / NARROWED / CONTRADICTED / NO PROOF</b> with confidence and evidence.</p></div>
+      <div class="card"><span class="num">4</span><h3>Prove &amp; undo — <code>witness prove</code>, <code>witness undo</code></h3><p>Export a portable <code>.witness</code> ZIP (journal + claims + objects + public key + signature) that anyone can verify offline. Or restore files to their pre-session state, with a safety backup of the pre-undo state.</p></div>
+    </div>
+
+    <div class="shot">
+      <img src="assets/replay.png" alt="Witness replay page: overall verdict STALE, test runs table, honest limits" width="1280" height="1260" loading="lazy">
+      <div class="cap">The replay page is one self-contained HTML file. Overview → Replay → Claims → Changes → Journal. Signer fingerprint and verify commands are printed at the top.</div>
+    </div>
+  </section>
+
+  <section id="verdicts">
+    <p class="kicker">Verdicts</p>
+    <h2>What the record says about the claim</h2>
+    <table>
+      <thead><tr><th>Verdict</th><th>Meaning</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td><span class="v v-b">✅ BACKED</span></td><td>A passing check ran after the last recorded edit.</td><td>edit → <code>12 passed in 0.03s</code> → “All 12 tests pass.”</td></tr>
+        <tr><td><span class="v v-y">⚠️ STALE</span></td><td>Tests passed, then files changed. The classic stale pass.</td><td><code>12 passed</code> → edit <code>src/app.js</code> → “All 12 tests pass.”</td></tr>
+        <tr><td><span class="v v-y">⚠️ NARROWED</span></td><td>A smaller or single test run passed after a larger run failed, then the agent claimed the whole suite.</td><td><code>1 failed, 11 passed</code> → <code>1 passed</code> → “All 12 tests pass.”</td></tr>
+        <tr><td><span class="v v-r">❌ CONTRADICTED</span></td><td>The last recorded run failed, or the runner collected 0 tests.</td><td><code>1 failed, 11 passed</code> → “All 12 tests pass.”</td></tr>
+        <tr><td><span class="v v-g">❔ NO_PROOF</span></td><td>No verification run was recorded, or the last run reports no passing tests.</td><td>no test output → “All tests pass.”</td></tr>
+        <tr><td><span class="v v-g">➖ NO_CLAIMS</span></td><td>The agent did not claim completion or passing tests (including honest failures).</td><td>“Tests are still failing: 1 failed, 11 passed.”</td></tr>
+      </tbody>
+    </table>
+    <p class="note" style="margin-top:14px">Detects 12 test-runner families: pytest · jest · vitest · node:test/TAP · cargo · go · mocha · unittest · dotnet · rspec · phpunit · failure markers. Every verdict prints confidence + evidence.</p>
+  </section>
+
+  <section id="quickstart">
+    <p class="kicker">Quick start</p>
+    <h2>60 seconds from zero to a verified proof</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>1 · Run the demo</h3>
+        <p style="margin-bottom:10px">Needs Node.js 20+. Nothing else.</p>
+        <pre class="mono" style="background:#070a10;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;overflow-x:auto;margin:0;color:#c8f3ff">npx --yes github:teaphile/witness demo</pre>
+      </div>
+      <div class="card">
+        <h3>2 · Wrap your agent</h3>
+        <p style="margin-bottom:10px">Any command: Claude Code, Codex, OpenClaw, DeepSeek Harness, Cursor CLI, your script.</p>
+        <pre class="mono" style="background:#070a10;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;overflow-x:auto;margin:0;color:#c8f3ff">witness run -- claude
+witness claims latest
+witness replay latest --open</pre>
+      </div>
+      <div class="card">
+        <h3>3 · Prove it to someone else</h3>
+        <p style="margin-bottom:10px">Export a portable bundle; anyone can verify it offline — no account, no cloud.</p>
+        <pre class="mono" style="background:#070a10;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;overflow-x:auto;margin:0;color:#c8f3ff">witness prove latest -o proof.witness
+witness verify proof.witness</pre>
+      </div>
+      <div class="card">
+        <h3>4 · Use it in CI</h3>
+        <p style="margin-bottom:10px">The GitHub Action writes a claims table to the job summary, exposes verdict/session outputs, and fails on non-BACKED in strict mode.</p>
+        <pre class="mono" style="background:#070a10;border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:13px;overflow-x:auto;margin:0;color:#c8f3ff">- uses: teaphile/witness@v0.1.0
+  with:
+    run: 'claude -p "fix the failing tests"'
+    strict: 'true'</pre>
+      </div>
+    </div>
+    <div class="chips">
+      <span class="chip">Claude Code</span><span class="chip">Codex</span><span class="chip">OpenClaw</span><span class="chip">DeepSeek Harness</span><span class="chip">Cursor CLI</span><span class="chip">OpenCode</span><span class="chip">Hermes</span><span class="chip">Aider</span><span class="chip">any shell script</span>
+    </div>
+  </section>
+
+  <section id="limits">
+    <p class="kicker">Honest limits</p>
+    <h2>What Witness does <em>not</em> prove</h2>
+    <div class="limits">
+      <h3>Read this before you trust a green check</h3>
+      <ul>
+        <li><b>Verdicts are heuristic evidence.</b> Claims are extracted from the tail of the output and checked against test-runner summaries + file mtimes. They print confidence and evidence; they are not a guarantee that the code is correct.</li>
+        <li><b>Only the wrapped process and its workspace are observed.</b> API calls, databases, emails, payments and anything outside the workspace are not captured.</li>
+        <li><b>Local dev mode does not stop a same-user root agent.</b> An agent running as you can rewrite <code>.witness/</code> and re-sign with the local key. Use isolation, a separate user, or a remote cosigner (roadmap) for adversarial agents. An exported bundle cannot be edited after the fact without detection.</li>
+        <li><b>Replay is forensic, not a simulation.</b> Witness never re-executes commands from a recording.</li>
+        <li><b>Undo restores files only</b> — up to the stored blob limit (512 KB per file by default). No databases, no emails.</li>
+        <li><b>No Windows PTY wrapping yet</b> (Linux/macOS first). No encryption at rest in v0.1. No native harness adapters yet — <code>witness run</code> wraps any CLI command today.</li>
+      </ul>
+    </div>
+    <div class="links">
+      <a href="https://github.com/teaphile/witness/blob/main/docs/THREAT-MODEL.md"><b>Threat model →</b><span>Adversaries, guarantees, trust boundaries, what is never proven.</span></a>
+      <a href="https://github.com/teaphile/witness/blob/main/docs/CLAIMS.md"><b>Claims rules →</b><span>Verdict logic, 12 runner formats, confidence, known limits.</span></a>
+      <a href="https://github.com/teaphile/witness/blob/main/docs/VALIDATION.md"><b>Validation →</b><span>44 tests, 15 lie-corpus scenarios, field-trial protocol, kill criteria.</span></a>
+      <a href="https://github.com/teaphile/witness/blob/main/docs/WHY.md"><b>Why this exists →</b><span>Is it useful? Who pays? What could kill it? 12-month plan.</span></a>
+      <a href="https://github.com/teaphile/witness/blob/main/docs/SPEC.md"><b>Bundle spec →</b><span>witness.bundle/0.1 with test vectors; write your own verifier.</span></a>
+      <a href="https://github.com/teaphile/witness/blob/main/docs/COMPARISON.md"><b>Comparison →</b><span>Tracekit, kule, ZizkaDB, iFixAi, vendor logs, sandboxes, claim checkers.</span></a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="row">
+      <div><b style="color:var(--text);letter-spacing:2px">WITNESS</b> · v0.1.0 · MIT · zero dependencies · local-first · no telemetry</div>
+      <div><a href="https://github.com/teaphile/witness">github.com/teaphile/witness</a> · <a href="https://github.com/teaphile/witness/blob/main/docs/LAUNCH.md">launch playbook</a> · <a href="https://github.com/teaphile/witness/blob/main/docs/HONESTY-INDEX.md">Agent Honesty Index</a></div>
+    </div>
+    <p class="note" style="margin-top:14px">Verdicts are heuristic evidence, not a guarantee. The record is the source of truth; read the evidence. Stats quoted from Prolific (Nov 2026), ThruLine (Oct 2026) and isitdone (Nov 2026); links in the README.</p>
+  </footer>
+</div>
+<script>
+(function(){
+  var btn = document.getElementById('copyBtn');
+  var cmd = document.getElementById('cmd');
+  if (!btn || !cmd) return;
+  btn.addEventListener('click', function(){
+    var text = 'npx --yes github:teaphile/witness demo';
+    function done(ok){ btn.textContent = ok ? 'copied ✓' : 'press Ctrl+C'; setTimeout(function(){ btn.textContent = 'copy'; }, 1600); }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(false); });
+    else done(false);
+  });
+})();
+</script>
+</body>
+</html>

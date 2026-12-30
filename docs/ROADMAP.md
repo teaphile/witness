@@ -14,7 +14,7 @@ Semantics: **done** = in this repo and tested; **next** = the immediate build qu
 - [x] `witness undo`: file restore with safety backup, dry-run, path-escape and hash guards
 - [x] `witness mcp`: read-only MCP stdio server
 - [x] GitHub Action (`action.yml`): run + summary + strict mode + bundle verification
-- [x] Lie-corpus benchmark (10 scenarios) + 43 tests + CI matrix (Node 20/22/24) + dogfooding
+- [x] Lie-corpus benchmark (15 scenarios) + 44 tests + CI matrix (Node 20/22/24) + dogfooding
 - [x] Docs: README (+ Hindi), WHY, VALIDATION, CLAIMS, SPEC, THREAT-MODEL, ARCHITECTURE, COMPARISON, ROADMAP, AGENTS, SKILL
 
 ---

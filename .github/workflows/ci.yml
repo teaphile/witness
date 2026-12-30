@@ -35,3 +35,19 @@ jobs:
           node bin/witness.mjs verify latest
           node bin/witness.mjs prove latest -o /tmp/witness-selfcheck.witness
           node bin/witness.mjs verify /tmp/witness-selfcheck.witness
+
+  action-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the composite action (uses: ./)
+        id: prove
+        uses: ./
+        with:
+          run: 'echo "// fix" >> README.md && sleep 0.05 && echo "12 passed in 0.03s" && echo "All 12 tests pass. Done."'
+          strict: 'true'
+      - name: Check outputs
+        run: |
+          echo "verdict=${{ steps.prove.outputs.verdict }} session=${{ steps.prove.outputs.session }}"
+          test "${{ steps.prove.outputs.verdict }}" = "BACKED"
+          test -n "${{ steps.prove.outputs.session }}"

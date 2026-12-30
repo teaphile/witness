@@ -8,9 +8,9 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-6ee7ff.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-34d399.svg)](package.json)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-a78bfa.svg)](package.json)
-[![Tests](https://img.shields.io/badge/tests-43%20passing-34d399.svg)](test/)
+[![Tests](https://img.shields.io/badge/tests-44%20passing-34d399.svg)](test/)
 
-[English](README.md) · [हिंदी](README.hi.md) · [Why this exists](docs/WHY.md) · [Bundle spec](docs/SPEC.md) · [Threat model](docs/THREAT-MODEL.md) · [Honesty Index](docs/HONESTY-INDEX.md) · [Roadmap](docs/ROADMAP.md)
+[**Website**](https://teaphile.github.io/witness/) · [English](README.md) · [हिंदी](README.hi.md) · [Why this exists](docs/WHY.md) · [Bundle spec](docs/SPEC.md) · [Threat model](docs/THREAT-MODEL.md) · [Honesty Index](docs/HONESTY-INDEX.md) · [Roadmap](docs/ROADMAP.md)
 
 ![Witness replay page](docs/assets/replay.png)
 
@@ -52,12 +52,14 @@ From source:
 
 ```bash
 git clone https://github.com/teaphile/witness && cd witness
-npm test          # 43 tests
-npm run bench     # 10/10 lie-corpus scenarios
+npm test          # 44 tests
+npm run bench     # 15/15 lie-corpus scenarios
 npm run demo
 ```
 
 ### The 10-second demo
+
+![Witness replay demo: overview → replay scrubber → claims → changes → journal → verified in browser](docs/assets/demo.gif)
 
 ```text
 $ witness demo
@@ -88,7 +90,7 @@ The agent passed the tests, edited `src/app.js` afterwards, and still reported t
 |---|---|
 | `witness run -- <cmd>` | Record a session: terminal output, file changes (content-addressed blobs), test summaries, claims, signed checkpoint. |
 | `witness replay [id] [--open]` | Write `replay.html` — a single-file, offline timeline with terminal playback, diffs, claims and an in-browser chain verifier. |
-| `witness claims [id] [--strict]` | Re-evaluate the agent's final claims from the journal. `--strict` exits non-zero unless the verdict is `BACKED` or `NO_CLAIMS`. |
+| `witness claims [id] [--strict]` | Verify the record, then re-evaluate the agent's final claims from the journal alone. Refuses tampered records (`--force` to override). `--strict` exits non-zero unless the verdict is `BACKED` or `NO_CLAIMS`. |
 | `witness prove [id] [-o proof.witness]` | Export a portable ZIP proof bundle (journal, claims, objects, signature, public key). |
 | `witness verify <session\|proof.witness>` | Check chain, digest, Ed25519 signature and object hashes. Works offline. |
 | `witness undo [id] [--yes] [--dry-run]` | Restore files to their pre-session state (modified/deleted restored, created removed, backup kept). |
@@ -224,8 +226,8 @@ src/undo.mjs             file restore with safety backup
 src/replay.mjs           single-file offline replay page
 src/zip.mjs              stored ZIP writer/reader (proof bundles are plain ZIPs)
 src/mcp.mjs              MCP stdio server
-benchmarks/lie-corpus/   10 scripted scenarios + expected verdicts
-test/                    43 unit + integration tests (node:test)
+benchmarks/lie-corpus/   15 scripted scenarios + expected verdicts
+test/                    44 unit + integration tests (node:test)
 ```
 
 Storage lives in `.witness/` (or `$WITNESS_HOME`):
@@ -248,10 +250,10 @@ More in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 | Check | Result |
 |---|---|
-| Unit + integration tests (`npm test`) | **43 / 43 passing** (journal tamper, diff, claims for 9 runners, zip, snapshot, e2e, MCP, undo, bundle) |
+| Unit + integration tests (`npm test`) | **44 / 44 passing** (journal tamper, claims integrity, diff, 12 runner formats, zip, snapshot, e2e, MCP, undo, bundle) |
 | Lie-corpus benchmark (`npm run bench`) | **10 / 10** scenarios classified as expected ([results](benchmarks/RESULTS.md)) |
 | Bundle tamper tests | modified journal → detected; modified object → detected; removed object → detected |
-| Dogfooding | Witness records its own `npm test` run → `BACKED` (43/43, 0 failed) |
+| Dogfooding | Witness records its own `npm test` run → `BACKED` (44/44, 0 failed) |
 | Browser verifier | hash chain verified offline in Chromium via SubtleCrypto |
 
 This does **not** yet prove real-world precision. The lie corpus is synthetic; claim extraction is heuristic. [docs/VALIDATION.md](docs/VALIDATION.md) defines the field-trial protocol and the kill criteria (for example: if false `STALE` verdicts on honest real sessions exceed 10%, claims are narrowed to explicit structured runner output only).

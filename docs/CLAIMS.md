@@ -115,7 +115,9 @@ For **completion** claims:
 
 **Confidence:** `high` for structured runner counts (pytest, jest, vitest, node:test, cargo, mocha, unittest, dotnet, rspec, phpunit); `medium` for approximate runners, failure markers, missing runs, completion claims, and timing-only inferences.
 
-`witness claims` re-evaluates the rules from the journal and saved changes every time it runs; it does not blindly print the verdict stored in `session.json`. If the rules change, old sessions are re-judged with the new rules (the stored report keeps the `method` version).
+`witness claims` re-evaluates the rules **from the journal alone** every time it runs — output events, `fs.change` events (paths, mtimes, test flags) and `session.end` — it does not read claim inputs from the editable `session.json` summary. Editing `session.json` cannot flip a verdict. If the rules change, old sessions are re-judged with the new rules (the stored report keeps the `method` version).
+
+**Integrity gate:** before returning a verdict, `witness claims` runs the same checks as `witness verify` (hash chain, journal digest, Ed25519 signature, summary head, blob hashes). If the record does not verify, `claims` refuses (exit 1, verdict `UNVERIFIED`, lists the failed checks) unless `--force` is passed; JSON output always includes `integrity: {ok, errors}`. `witness prove` and `witness undo` apply the same gate (refuse unless `--force`); `witness replay` still renders the page (so the damage can be inspected) but warns and the in-browser chain check fails.
 
 ---
 
