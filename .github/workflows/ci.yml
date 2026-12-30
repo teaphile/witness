@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Syntax check (zero-dependency lint)
+        run: npm run lint
+      - name: Unit + integration tests
+        run: npm test
+      - name: Lie-corpus benchmark
+        run: npm run bench
+      - name: Demo smoke test
+        run: WITNESS_NO_OPEN=1 node bin/witness.mjs demo > /tmp/demo.txt && grep -q "STALE" /tmp/demo.txt
+      - name: Witness its own test run (dogfood)
+        run: |
+          WITNESS_NO_OPEN=1 node bin/witness.mjs run --quiet --json -- bash -c 'npm test && echo "All tests pass."' > .witness-selfcheck.json
+          node -e "const s=JSON.parse(require('fs').readFileSync('.witness-selfcheck.json','utf8')); console.log('self-check verdict:', s.claims.overall); if(!['BACKED','NO_CLAIMS'].includes(s.claims.overall)) process.exit(1);"
+          node bin/witness.mjs verify latest
+          node bin/witness.mjs prove latest -o /tmp/witness-selfcheck.witness
+          node bin/witness.mjs verify /tmp/witness-selfcheck.witness

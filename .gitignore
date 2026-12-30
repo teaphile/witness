@@ -1,0 +1,10 @@
+# Witness recordings (local, private, never commit them by accident)
+.witness/
+*.witness
+proof.witness
+!docs/examples/*.witness
+
+node_modules/
+coverage/
+.DS_Store
+*.log

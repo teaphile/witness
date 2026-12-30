@@ -1,0 +1,83 @@
+name: 'Witness — prove what the agent did'
+description: 'Record a command with Witness, write a claims-vs-facts report to the job summary, and optionally verify a .witness proof bundle.'
+author: 'teaphile'
+branding:
+  icon: 'shield'
+  color: 'purple'
+
+inputs:
+  run:
+    description: 'Shell command to run under Witness (e.g. "claude -p \"fix the failing tests\"" or "npm test"). Leave empty to only verify a bundle.'
+    required: false
+    default: ''
+  verify:
+    description: 'Path to a .witness proof bundle to verify (optional).'
+    required: false
+    default: ''
+  strict:
+    description: 'Fail the step when the verdict is not BACKED or NO_CLAIMS.'
+    required: false
+    default: 'false'
+  node-version:
+    description: 'Node.js version (>= 20).'
+    required: false
+    default: '20'
+
+outputs:
+  verdict:
+    description: 'Overall verdict: BACKED, STALE, NARROWED, CONTRADICTED, NO_PROOF, UNVERIFIED or NO_CLAIMS.'
+    value: ${{ steps.witness.outputs.verdict }}
+  session:
+    description: 'Witness session id.'
+    value: ${{ steps.witness.outputs.session }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - id: witness
+      shell: bash
+      env:
+        WITNESS_RUN: ${{ inputs.run }}
+        WITNESS_VERIFY: ${{ inputs.verify }}
+        WITNESS_STRICT_INPUT: ${{ inputs.strict }}
+      run: |
+        set -uo pipefail
+        WITNESS="node $GITHUB_ACTION_PATH/bin/witness.mjs"
+        cd "$GITHUB_WORKSPACE"
+
+        if [ -n "${WITNESS_VERIFY:-}" ]; then
+          echo "### Verifying proof bundle: \`$WITNESS_VERIFY\`" >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          if $WITNESS verify "$WITNESS_VERIFY" | tee /tmp/witness-verify.txt >> "$GITHUB_STEP_SUMMARY"; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Witness proof bundle verification failed"
+            exit 1
+          fi
+        fi
+
+        if [ -n "${WITNESS_RUN:-}" ]; then
+          set +e
+          $WITNESS run --quiet --json -- bash -c "$WITNESS_RUN" > /tmp/witness-run.json
+          RUN_EXIT=$?
+          set -e
+          if [ ! -s /tmp/witness-run.json ]; then
+            echo "::error::Witness did not produce a session for the run command"
+            exit 1
+          fi
+          ID=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/witness-run.json','utf8')).id)")
+          VERDICT=$(node -e "console.log(JSON.parse(require('fs').readFileSync('/tmp/witness-run.json','utf8')).claims.overall)")
+          $WITNESS summary "$ID" --markdown >> "$GITHUB_STEP_SUMMARY"
+          echo "session=$ID" >> "$GITHUB_OUTPUT"
+          echo "verdict=$VERDICT" >> "$GITHUB_OUTPUT"
+          echo "Witness session $ID · verdict: $VERDICT · wrapped command exit: $RUN_EXIT"
+          if [ "$WITNESS_STRICT_INPUT" = "true" ] && [ "$VERDICT" != "BACKED" ] && [ "$VERDICT" != "NO_CLAIMS" ]; then
+            echo "::error::Witness verdict is $VERDICT (strict mode)"
+            exit 1
+          fi
+        fi

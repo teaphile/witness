@@ -1,0 +1,53 @@
+{
+  "name": "witness-agent",
+  "version": "0.1.0",
+  "description": "The black box for AI agents. Record every command, file change and claim. Replay it like video. Verify claims. Undo. Export a proof anyone can verify offline.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "witness": "bin/witness.mjs"
+  },
+  "files": [
+    "bin",
+    "src",
+    "skills",
+    "README.md",
+    "README.hi.md",
+    "LICENSE",
+    "action.yml",
+    "docs"
+  ],
+  "scripts": {
+    "test": "node --test test/",
+    "bench": "node benchmarks/run-bench.mjs",
+    "demo": "node bin/witness.mjs demo",
+    "lint": "node scripts/check-syntax.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "ai-agents",
+    "agents",
+    "claude-code",
+    "codex",
+    "openclaw",
+    "deepseek-harness",
+    "observability",
+    "verification",
+    "audit",
+    "replay",
+    "tamper-evident",
+    "mcp",
+    "cli",
+    "local-first"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/teaphile/witness.git"
+  },
+  "homepage": "https://github.com/teaphile/witness#readme",
+  "bugs": {
+    "url": "https://github.com/teaphile/witness/issues"
+  }
+}
