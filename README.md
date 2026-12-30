@@ -10,7 +10,7 @@
 [![Dependencies](https://img.shields.io/badge/dependencies-0-a78bfa.svg)](package.json)
 [![Tests](https://img.shields.io/badge/tests-43%20passing-34d399.svg)](test/)
 
-[English](README.md) · [हिंदी](README.hi.md) · [Why this exists](docs/WHY.md) · [Bundle spec](docs/SPEC.md) · [Threat model](docs/THREAT-MODEL.md) · [Roadmap](docs/ROADMAP.md)
+[English](README.md) · [हिंदी](README.hi.md) · [Why this exists](docs/WHY.md) · [Bundle spec](docs/SPEC.md) · [Threat model](docs/THREAT-MODEL.md) · [Honesty Index](docs/HONESTY-INDEX.md) · [Roadmap](docs/ROADMAP.md)
 
 ![Witness replay page](docs/assets/replay.png)
 
@@ -205,7 +205,7 @@ witness mcp     # tools: witness_list_sessions, witness_get_report, witness_get_
 4. **Open format + ecosystem.** The bundle spec, test vectors and verifiers are open. Checks, adapters, policies and templates are meant to be forked and extended.
 5. **Regulatory tailwind.** EU AI Act Art. 12 record-keeping, SOC 2, ISO 42001 and insurers all want evidence, not dashboards.
 
-The full practical assessment — who pays, what could kill it, the 12-month plan, the kill criteria — is in [docs/WHY.md](docs/WHY.md). Validation methodology is in [docs/VALIDATION.md](docs/VALIDATION.md). Competitors are compared in [docs/COMPARISON.md](docs/COMPARISON.md).
+The full practical assessment — who pays, what could kill it, the 12-month plan, the kill criteria — is in [docs/WHY.md](docs/WHY.md). Validation methodology is in [docs/VALIDATION.md](docs/VALIDATION.md). Competitors are compared in [docs/COMPARISON.md](docs/COMPARISON.md). The monthly public audit is specified in [docs/HONESTY-INDEX.md](docs/HONESTY-INDEX.md); the go-to-market plan and launch copy are in [docs/LAUNCH.md](docs/LAUNCH.md).
 
 ---
 

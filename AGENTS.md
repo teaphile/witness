@@ -14,7 +14,8 @@ bin/witness.mjs       CLI entrypoint
 src/*.mjs             implementation (no dependencies, only node: builtins)
 test/*.test.mjs       43 node:test tests
 benchmarks/           lie-corpus scenarios + runner + RESULTS.md
-docs/                 WHY, VALIDATION, CLAIMS, SPEC, THREAT-MODEL, ARCHITECTURE, COMPARISON, ROADMAP
+docs/                 WHY, VALIDATION, CLAIMS, SPEC, THREAT-MODEL, ARCHITECTURE, COMPARISON,
+                      ROADMAP, HONESTY-INDEX, LAUNCH
 skills/witness/       drop-in agent skill (SKILL.md)
 examples/lying-agent/ a scripted lying agent to try by hand
 ```
@@ -22,7 +23,7 @@ examples/lying-agent/ a scripted lying agent to try by hand
 ## 2. Commands you can run
 
 ```bash
-npm test          # node --test test/ ; must stay green
+npm test          # node --test (auto-discovers test/*.test.mjs) ; must stay green
 npm run bench     # 10 lie-corpus scenarios ; must stay 10/10 (writes RESULTS.md with --write)
 npm run lint      # syntax check every .mjs
 npm run demo      # built-in lying-agent scenario, exits 0, prints a STALE verdict
